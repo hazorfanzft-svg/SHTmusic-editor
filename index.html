@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>✨ Аудио Редактор Премиум | Обрезка и Эффекты</title>
+    <style>
+        :root {
+            --glass-bg: rgba(20, 20, 35, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --accent: #a78bfa;
+            --accent2: #f472b6;
+            --text: #f0e6ff;
+            --shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: radial-gradient(ellipse at 20% 50%, #1a0b2e 0%, #0d0518 50%, #03000a 100%);
+            overflow-x: hidden;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* Анимированный звездный фон */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            background-image:
+                radial-gradient(2px 2px at 20px 30px, #eee, transparent),
+                radial-gradient(2px 2px at 40px 70px, rgba(255, 255, 255, 0.8), transparent),
+                radial-gradient(1px 1px at 90px 40px, #ddd, transparent),
+                radial-gradient(1px 1px at 130px 80px, rgba(255, 255, 255, 0.9), transparent),
+                radial-gradient(2px 2px at 160px 30px, #ccc, transparent),
+                radial-gradient(1px 1px at 200px 60px, rgba(255, 255, 255, 0.7), transparent),
+                radial-gradient(2px 2px at 250px 90px, #eee, transparent),
+                radial-gradient(1px 1px at 300px 20px, rgba(255, 255, 255, 0.8), transparent),
+                radial-gradient(2px 2px at 350px 70px, #fff, transparent),
+                radial-gradient(1px 1px at 400px 50px, rgba(255, 255, 255, 0.6), transparent);
+            background-size: 450px 120px;
+            animation: starsMove 120s linear infinite;
+            opacity: 0.7;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 50%, rgba(120, 50, 200, 0.15) 0%, transparent 70%),
+                radial-gradient(circle at 80% 20%, rgba(255, 100, 150, 0.1) 0%, transparent 60%),
+                radial-gradient(circle at 10% 80%, rgba(70, 150, 255, 0.1) 0%, transparent 60%);
+            animation: bgPulse 8s ease-in-out infinite alternate;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        @keyframes starsMove {
+            from {
+                transform: translateX(0);
+            }
+            to {
+                transform: translateX(-450px);
+            }
+        }
+
+        @keyframes bgPulse {
+            0% {
+                opacity: 0.7;
+                transform: scale(1);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1.02);
+            }
+        }
+
+        .editor {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 880px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--glass-border);
+            border-radius: 32px;
+            padding: 2.2rem 2.5rem;
+            box-shadow: var(--shadow), 0 0 0 1px rgba(255, 255, 255, 0.05) inset,
+                0 0 40px rgba(167, 139, 250, 0.3);
+            color: var(--text);
+            transition: all 0.3s ease;
+        }
+
+        .editor:hover {
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 50px rgba(167, 139, 250, 0.4);
+        }
+
+        h2 {
+            text-align: center;
+            font-weight: 600;
+            font-size: 2.2rem;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #c084fc, #f472b6, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1.8rem;
+            filter: drop-shadow(0 0 10px rgba(192, 132, 252, 0.5));
+            animation: titleGlow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes titleGlow {
+            0% {
+                filter: drop-shadow(0 0 8px rgba(192, 132, 252, 0.4));
+            }
+            100% {
+                filter: drop-shadow(0 0 18px rgba(244, 114, 182, 0.6));
+            }
+        }
+
+        .upload-area {
+            border: 2px dashed rgba(255, 255, 255, 0.25);
+            border-radius: 20px;
+            padding: 1.8rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(10px);
+            margin-bottom: 1.5rem;
+        }
+
+        .upload-area:hover {
+            border-color: var(--accent);
+            background: rgba(167, 139, 250, 0.08);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .upload-area input {
+            display: none;
+        }
+
+        .file-label {
+            font-weight: 500;
+            font-size: 1.1rem;
+            letter-spacing: 0.5px;
+            color: #e0d0ff;
+        }
+
+        #editorUI {
+            display: none;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .visualizer {
+            position: relative;
+            margin: 1.8rem 0 1.2rem;
+            background: rgba(10, 5, 20, 0.7);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.5), 0 8px 25px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 150px;
+            cursor: crosshair;
+            filter: drop-shadow(0 0 6px rgba(167, 139, 250, 0.3));
+        }
+
+        .markers {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .marker {
+            position: absolute;
+            top: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--accent);
+            pointer-events: auto;
+            cursor: col-resize;
+            box-shadow: 0 0 15px var(--accent), 0 0 30px rgba(167, 139, 250, 0.6);
+            border-radius: 4px;
+            transition: box-shadow 0.2s;
+        }
+
+        .marker.end {
+            background: var(--accent2);
+            box-shadow: 0 0 15px var(--accent2), 0 0 30px rgba(244, 114, 182, 0.6);
+        }
+
+        .marker:hover {
+            box-shadow: 0 0 25px currentColor, 0 0 50px rgba(255, 255, 255, 0.4);
+        }
+
+        .playhead {
+            position: absolute;
+            top: 0;
+            width: 2px;
+            height: 100%;
+            background: #fbbf24;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.1s;
+            box-shadow: 0 0 12px #fbbf24, 0 0 25px rgba(251, 191, 36, 0.6);
+            border-radius: 2px;
+        }
+
+        .time-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.8rem;
+            font-size: 0.9rem;
+            color: #b0a0d0;
+            font-weight: 500;
+        }
+
+        .time-row b {
+            color: #fff;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2px 10px;
+            border-radius: 20px;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+            margin-top: 0.5rem;
+        }
+
+        button,
+        .btn {
+            background: linear-gradient(135deg, #8b5cf6, #6366f1);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            padding: 0.75rem 1.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            letter-spacing: 0.5px;
+            box-shadow: 0 8px 20px rgba(139, 92, 246, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(139, 92, 246, 0.6);
+            background: linear-gradient(135deg, #9d74f7, #7c6ff7);
+        }
+
+        button:active {
+            transform: translateY(1px);
+            box-shadow: 0 5px 15px rgba(139, 92, 246, 0.5);
+        }
+
+        button.danger {
+            background: linear-gradient(135deg, #f472b6, #ec4899);
+            box-shadow: 0 8px 20px rgba(244, 114, 182, 0.4);
+        }
+
+        button.danger:hover {
+            box-shadow: 0 15px 30px rgba(244, 114, 182, 0.6);
+            background: linear-gradient(135deg, #f98ac8, #f062a8);
+        }
+
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin: 1.8rem 0 0.8rem;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 1.2rem 1.5rem;
+            border-radius: 20px;
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .opt-group {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .opt-group label {
+            font-size: 0.9rem;
+            white-space: nowrap;
+            font-weight: 500;
+            color: #d1c4e9;
+        }
+
+        input[type="range"] {
+            width: 110px;
+            height: 6px;
+            -webkit-appearance: none;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 5px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #a78bfa;
+            border-radius: 50%;
+            box-shadow: 0 0 12px #a78bfa;
+            border: 2px solid white;
+            transition: 0.2s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            background: #c084fc;
+            box-shadow: 0 0 20px #c084fc;
+        }
+
+        input[type="number"] {
+            width: 75px;
+            background: rgba(15, 10, 30, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 0.5rem;
+            color: white;
+            font-weight: 500;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            transition: 0.2s;
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 15px rgba(167, 139, 250, 0.4);
+            outline: none;
+        }
+
+        input[type="checkbox"] {
+            accent-color: #a78bfa;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .status {
+            margin-top: 1.2rem;
+            font-size: 0.9rem;
+            color: #b8a9d0;
+            font-style: italic;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+        }
+
+        @media (max-width: 600px) {
+            .editor {
+                padding: 1.5rem;
+            }
+            .options {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="editor">
+        <h2>✨ AudioMagic Pro</h2>
+
+        <div class="upload-area" id="uploadArea">
+            <span class="file-label">📂 Перетащите или выберите аудиофайл (mp3, wav, ogg…)</span>
+            <input type="file" id="fileInput" accept="audio/*">
+        </div>
+
+        <div id="editorUI">
+            <div class="visualizer" id="vizContainer">
+                <canvas id="waveCanvas"></canvas>
+                <div class="markers" id="markersLayer">
+                    <div class="marker" id="startMarker" style="left:0%;"></div>
+                    <div class="marker end" id="endMarker" style="left:100%;"></div>
+                    <div class="playhead" id="playhead" style="left:0%;"></div>
+                </div>
+            </div>
+
+            <div class="time-row">
+                <span>⏱ Начало: <b id="labelStart">0.00</b> сек</span>
+                <span>⏱ Конец: <b id="labelEnd">0.00</b> сек</span>
+            </div>
+
+            <div class="controls">
+                <button id="playBtn">▶ Прослушать</button>
+                <button id="stopBtn" class="danger">⏹ Стоп</button>
+                <button id="exportBtn">💾 Скачать WAV</button>
+            </div>
+
+            <div class="options">
+                <div class="opt-group">
+                    <label>🌅 Fade in (с):</label>
+                    <input type="range" id="fadeIn" min="0" max="3" step="0.05" value="0">
+                    <input type="number" id="fadeInNum" min="0" max="30" step="0.05" value="0">
+                </div>
+                <div class="opt-group">
+                    <label>🌇 Fade out (с):</label>
+                    <input type="range" id="fadeOut" min="0" max="3" step="0.05" value="0">
+                    <input type="number" id="fadeOutNum" min="0" max="30" step="0.05" value="0">
+                </div>
+                <div class="opt-group">
+                    <input type="checkbox" id="normalizeCheck">
+                    <label for="normalizeCheck">📊 Нормализовать</label>
+                </div>
+            </div>
+            <div class="status" id="status"></div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ----- DOM элементы -----
+            const uploadArea = document.getElementById('uploadArea');
+            const fileInput = document.getElementById('fileInput');
+            const editorUI = document.getElementById('editorUI');
+            const canvas = document.getElementById('waveCanvas');
+            const ctx = canvas.getContext('2d');
+            const startMarker = document.getElementById('startMarker');
+            const endMarker = document.getElementById('endMarker');
+            const playheadEl = document.getElementById('playhead');
+            const labelStart = document.getElementById('labelStart');
+            const labelEnd = document.getElementById('labelEnd');
+            const playBtn = document.getElementById('playBtn');
+            const stopBtn = document.getElementById('stopBtn');
+            const exportBtn = document.getElementById('exportBtn');
+            const fadeInSlider = document.getElementById('fadeIn');
+            const fadeOutSlider = document.getElementById('fadeOut');
+            const fadeInNum = document.getElementById('fadeInNum');
+            const fadeOutNum = document.getElementById('fadeOutNum');
+            const normalizeCheck = document.getElementById('normalizeCheck');
+            const statusDiv = document.getElementById('status');
+
+            // ----- Состояние -----
+            let audioBuffer = null;
+            let duration = 0;
+            let sampleRate = 44100;
+            let channels = 1;
+            let startPos = 0;
+            let endPos = 0;
+            let isPlaying = false;
+            let audioCtx = null;
+            let currentSource = null;
+            let playbackStartTime = 0;
+            let animationId = null;
+
+            // ----- Инициализация -----
+            uploadArea.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', handleFileSelect);
+
+            // Синхронизация фейдов
+            fadeInSlider.addEventListener('input', () => { fadeInNum.value = fadeInSlider.value; });
+            fadeOutSlider.addEventListener('input', () => { fadeOutNum.value = fadeOutSlider.value; });
+            fadeInNum.addEventListener('input', () => { fadeInSlider.value = fadeInNum.value; });
+            fadeOutNum.addEventListener('input', () => { fadeOutSlider.value = fadeOutNum.value; });
+
+            // Перетаскивание маркеров
+            let dragging = null;
+            startMarker.addEventListener('mousedown', (e) => { dragging = 'start';
+                e.preventDefault(); });
+            endMarker.addEventListener('mousedown', (e) => { dragging = 'end';
+                e.preventDefault(); });
+            document.addEventListener('mousemove', onMouseMove);
+            document.addEventListener('mouseup', () => { dragging = null; });
+
+            canvas.addEventListener('mousedown', (e) => {
+                if (dragging) return;
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const fraction = Math.max(0, Math.min(1, x / rect.width));
+                const clickTime = fraction * duration;
+                const distToStart = Math.abs(clickTime - startPos);
+                const distToEnd = Math.abs(clickTime - endPos);
+                if (distToStart <= distToEnd) {
+                    startPos = Math.min(clickTime, endPos - 0.01);
+                    if (startPos < 0) startPos = 0;
+                } else {
+                    endPos = Math.max(clickTime, startPos + 0.01);
+                    if (endPos > duration) endPos = duration;
+                }
+                updateUIFromPositions();
+            });
+
+            playBtn.addEventListener('click', playFragment);
+            stopBtn.addEventListener('click', stopPlayback);
+            exportBtn.addEventListener('click', exportWav);
+
+            // ----- Загрузка файла -----
+            function handleFileSelect(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                statusDiv.textContent = '⏳ Декодирование аудио...';
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const arrayBuffer = ev.target.result;
+                    const actx = new(window.AudioContext || window.webkitAudioContext)();
+                    actx.decodeAudioData(arrayBuffer).then((buffer) => {
+                        audioBuffer = buffer;
+                        duration = buffer.duration;
+                        sampleRate = buffer.sampleRate;
+                        channels = buffer.numberOfChannels;
+                        startPos = 0;
+                        endPos = duration;
+                        editorUI.style.display = 'block';
+                        updateUIFromPositions();
+                        drawWaveform();
+                        statusDiv.textContent =
+                            `✅ Загружено: ${file.name} (${duration.toFixed(1)} сек, ${sampleRate} Гц, ${channels} кан.)`;
+                        actx.close();
+                    }).catch(err => {
+                        statusDiv.textContent = '❌ Ошибка декодирования: ' + err.message;
+                    });
+                };
+                reader.readAsArrayBuffer(file);
+            }
+
+            // ----- Обновление интерфейса -----
+            function updateUIFromPositions() {
+                const startFrac = duration ? startPos / duration : 0;
+                const endFrac = duration ? endPos / duration : 1;
+                startMarker.style.left = (startFrac * 100) + '%';
+                endMarker.style.left = (endFrac * 100) + '%';
+                labelStart.textContent = startPos.toFixed(2);
+                labelEnd.textContent = endPos.toFixed(2);
+                drawWaveform();
+            }
+
+            // ----- Рисование осциллограммы -----
+            function drawWaveform() {
+                if (!audioBuffer) return;
+                const width = canvas.clientWidth || 800;
+                const height = canvas.clientHeight || 150;
+                canvas.width = width;
+                canvas.height = height;
+                ctx.clearRect(0, 0, width, height);
+
+                const data = audioBuffer.getChannelData(0);
+                const step = Math.max(1, Math.floor(data.length / width));
+                const ampScale = height / 2;
+
+                // Фоновая волна
+                ctx.beginPath();
+                ctx.strokeStyle = '#4a3a6a';
+                ctx.lineWidth = 1;
+                for (let i = 0; i < width; i++) {
+                    const startSample = Math.floor(i * step);
+                    let min = 1.0,
+                        max = -1.0;
+                    for (let j = 0; j < step && (startSample + j) < data.length; j++) {
+                        const val = data[startSample + j];
+                        if (val < min) min = val;
+                        if (val > max) max = val;
+                    }
+                    const yMin = (1 - max) * ampScale;
+                    const yMax = (1 - min) * ampScale;
+                    ctx.moveTo(i + 0.5, yMin);
+                    ctx.lineTo(i + 0.5, yMax);
+                }
+                ctx.stroke();
+
+                // Выделенный участок
+                const startX = Math.floor((startPos / duration) * width);
+                const endX = Math.ceil((endPos / duration) * width);
+                ctx.beginPath();
+                ctx.strokeStyle = '#c4b5fd';
+                ctx.lineWidth = 1.8;
+                for (let i = startX; i <= endX && i < width; i++) {
+                    const startSample = Math.floor(i * step);
+                    let min = 1.0,
+                        max = -1.0;
+                    for (let j = 0; j < step && (startSample + j) < data.length; j++) {
+                        const val = data[startSample + j];
+                        if (val < min) min = val;
+                        if (val > max) max = val;
+                    }
+                    const yMin = (1 - max) * ampScale;
+                    const yMax = (1 - min) * ampScale;
+                    ctx.moveTo(i + 0.5, yMin);
+                    ctx.lineTo(i + 0.5, yMax);
+                }
+                ctx.stroke();
+
+                // Затемнение невыбранных областей
+                ctx.fillStyle = 'rgba(10, 5, 20, 0.5)';
+                if (startX > 0) ctx.fillRect(0, 0, startX, height);
+                if (endX < width) ctx.fillRect(endX, 0, width - endX, height);
+            }
+
+            window.addEventListener('resize', () => { drawWaveform(); });
+
+            // ----- Перетаскивание маркеров -----
+            function onMouseMove(e) {
+                if (!dragging || !audioBuffer) return;
+                const rect = canvas.getBoundingClientRect();
+                const x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+                const fraction = x / rect.width;
+                let time = fraction * duration;
+                if (dragging === 'start') {
+                    time = Math.min(time, endPos - 0.01);
+                    if (time < 0) time = 0;
+                    startPos = time;
+                } else {
+                    time = Math.max(time, startPos + 0.01);
+                    if (time > duration) time = duration;
+                    endPos = time;
+                }
+                updateUIFromPositions();
+            }
+
+            // ----- Воспроизведение -----
+            function playFragment() {
+                if (!audioBuffer) return;
+                stopPlayback();
+                if (!audioCtx) audioCtx = new(window.AudioContext || window.webkitAudioContext)();
+                const source = audioCtx.createBufferSource();
+                source.buffer = audioBuffer;
+                source.connect(audioCtx.destination);
+                const offset = startPos;
+                const dur = endPos - startPos;
+                if (dur <= 0.01) return;
+                source.start(0, offset, dur);
+                currentSource = source;
+                playbackStartTime = audioCtx.currentTime;
+                isPlaying = true;
+                playheadEl.style.opacity = '1';
+                source.onended = () => {
+                    if (isPlaying) {
+                        isPlaying = false;
+                        playheadEl.style.opacity = '0';
+                        cancelAnimationFrame(animationId);
+                    }
+                };
+                updatePlayhead();
+            }
+
+            function stopPlayback() {
+                if (currentSource) {
+                    try { currentSource.stop(); } catch (e) {}
+                    currentSource = null;
+                }
+                isPlaying = false;
+                playheadEl.style.opacity = '0';
+                cancelAnimationFrame(animationId);
+            }
+
+            function updatePlayhead() {
+                if (!isPlaying || !audioCtx) return;
+                const elapsed = audioCtx.currentTime - playbackStartTime;
+                const cur = startPos + elapsed;
+                const frac = duration ? cur / duration : 0;
+                playheadEl.style.left = (frac * 100) + '%';
+                if (cur < endPos) {
+                    animationId = requestAnimationFrame(updatePlayhead);
+                } else {
+                    isPlaying = false;
+                    playheadEl.style.opacity = '0';
+                }
+            }
+
+            // ----- Экспорт WAV с эффектами -----
+            function exportWav() {
+                if (!audioBuffer) return;
+                const fadeInDur = parseFloat(fadeInNum.value) || 0;
+                const fadeOutDur = parseFloat(fadeOutNum.value) || 0;
+                const normalize = normalizeCheck.checked;
+                const segDuration = endPos - startPos;
+                if (segDuration <= 0) {
+                    alert('Длина фрагмента должна быть больше нуля.');
+                    return;
+                }
+                const outSampleRate = sampleRate;
+                const outLength = Math.floor(segDuration * outSampleRate);
+                const startSample = Math.floor(startPos * outSampleRate);
+                const newBuffer = new AudioBuffer({ length: outLength, numberOfChannels: channels,
+                    sampleRate: outSampleRate });
+                for (let ch = 0; ch < channels; ch++) {
+                    const origData = audioBuffer.getChannelData(ch);
+                    const newData = newBuffer.getChannelData(ch);
+                    for (let i = 0; i < outLength; i++) {
+                        newData[i] = origData[startSample + i] || 0;
+                    }
+                    const fadeInSamples = Math.min(Math.floor(fadeInDur * outSampleRate), outLength);
+                    for (let i = 0; i < fadeInSamples; i++) {
+                        newData[i] *= i / fadeInSamples;
+                    }
+                    const fadeOutSamples = Math.min(Math.floor(fadeOutDur * outSampleRate), outLength);
+                    for (let i = 0; i < fadeOutSamples; i++) {
+                        const idx = outLength - 1 - i;
+                        newData[idx] *= i / fadeOutSamples;
+                    }
+                    if (normalize) {
+                        let peak = 0;
+                        for (let i = 0; i < outLength; i++) {
+                            const abs = Math.abs(newData[i]);
+                            if (abs > peak) peak = abs;
+                        }
+                        if (peak > 0.0001) {
+                            const scale = 0.99 / peak;
+                            for (let i = 0; i < outLength; i++) {
+                                newData[i] *= scale;
+                            }
+                        }
+                    }
+                }
+                const wavBytes = encodeWAV(newBuffer);
+                const blob = new Blob([wavBytes], { type: 'audio/wav' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'audio_magic_trim.wav';
+                a.click();
+                URL.revokeObjectURL(url);
+                statusDiv.textContent = '✨ Файл сохранён! Готово к использованию.';
+            }
+
+            function encodeWAV(audioBuffer) {
+                const numChannels = audioBuffer.numberOfChannels;
+                const sampleRate = audioBuffer.sampleRate;
+                const length = audioBuffer.length;
+                const buffer = new ArrayBuffer(44 + length * numChannels * 2);
+                const view = new DataView(buffer);
+                writeString(view, 0, 'RIFF');
+                view.setUint32(4, 36 + length * numChannels * 2, true);
+                writeString(view, 8, 'WAVE');
+                writeString(view, 12, 'fmt ');
+                view.setUint32(16, 16, true);
+                view.setUint16(20, 1, true);
+                view.setUint16(22, numChannels, true);
+                view.setUint32(24, sampleRate, true);
+                view.setUint32(28, sampleRate * numChannels * 2, true);
+                view.setUint16(32, numChannels * 2, true);
+                view.setUint16(34, 16, true);
+                writeString(view, 36, 'data');
+                view.setUint32(40, length * numChannels * 2, true);
+                let offset = 44;
+                for (let i = 0; i < length; i++) {
+                    for (let ch = 0; ch < numChannels; ch++) {
+                        const sample = Math.max(-1, Math.min(1, audioBuffer.getChannelData(ch)[i]));
+                        const intSample = sample < 0 ? sample * 0x8000 : sample * 0x7FFF;
+                        view.setInt16(offset, intSample, true);
+                        offset += 2;
+                    }
+                }
+                return buffer;
+            }
+
+            function writeString(view, offset, str) {
+                for (let i = 0; i < str.length; i++) {
+                    view.setUint8(offset + i, str.charCodeAt(i));
+                }
+            }
+        })();
+    </script>
+</body>
+</html>
